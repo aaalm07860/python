@@ -1,11 +1,14 @@
 [run]
 branch = True
-relative_files = True
-source = funding,seeder
+# Keep package directories in the filenames imported by SonarQube.
+source = .
 omit =
     */migrations/*
     */tests.py
 
 [report]
+include =
+    funding/*
+    seeder/*
 fail_under = 100
 show_missing = True
