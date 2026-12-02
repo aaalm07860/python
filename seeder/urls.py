@@ -1,11 +1,16 @@
 from django.contrib import admin
 from django.urls import path
+from django.views.generic import TemplateView
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from funding import views
 
+from .openapi import schema
+
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("docs/", TemplateView.as_view(template_name="funding/swagger.html"), name="swagger-ui"),
+    path("openapi.json", schema, name="openapi-schema"),
     path("api/register/", views.register, name="register"),
     path("api/logout/", views.logout, name="logout"),
     path("api/token/", TokenObtainPairView.as_view(), name="api-token"),

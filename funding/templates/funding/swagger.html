@@ -1,0 +1,25 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Seeder API Docs</title>
+    <link rel="stylesheet" href="{% static 'drf_spectacular_sidecar/swagger-ui-dist/swagger-ui.css' %}">
+    <link rel="icon" href="{% static 'drf_spectacular_sidecar/swagger-ui-dist/favicon-32x32.png' %}">
+</head>
+<body>
+    <div id="swagger-ui" data-schema-url="{% url 'openapi-schema' %}"></div>
+    <script src="{% static 'drf_spectacular_sidecar/swagger-ui-dist/swagger-ui-bundle.js' %}"></script>
+    <script>
+        const container = document.getElementById("swagger-ui");
+        SwaggerUIBundle({
+            domNode: container,
+            url: container.dataset.schemaUrl,
+            deepLinking: true,
+            persistAuthorization: false,
+            validatorUrl: null,
+        });
+    </script>
+</body>
+</html>

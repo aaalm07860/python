@@ -386,3 +386,40 @@ class FundingTests(TestCase):
         users = get_user_model().objects
         self.assertFalse(users.filter(username="two words").exists())
         self.assertEqual(users.filter(username="Funding-demo").count(), 1)
+
+    def test_swagger_serves_assets_and_documents_every_api_operation(self):
+        import json
+
+        from django.test import Client
+        from django.urls import get_resolver, reverse
+
+        client = Client(HTTP_HOST="localhost")
+        page = client.get(reverse("swagger-ui"))
+        schema_url = reverse("openapi-schema")
+        self.assertContains(page, schema_url)
+        asset_path = "/static/drf_spectacular_sidecar/swagger-ui-dist/"
+        for filename in ("swagger-ui.css", "swagger-ui-bundle.js"):
+            self.assertContains(page, asset_path + filename)
+            with self.subTest(asset=filename):
+                asset = client.get(asset_path + filename)
+                self.assertEqual(asset.status_code, 200)
+                asset.close()
+        response = client.get(schema_url)
+        self.assertEqual(response.status_code, 200)
+        spec = json.loads(b"".join(response.streaming_content))
+        self.assertEqual(spec["servers"], [{"url": "/"}])
+        self.assertEqual(spec["components"]["securitySchemes"]["BearerAuth"]["scheme"], "bearer")
+        documented = {
+            (path, method)
+            for path, operations in spec["paths"].items()
+            for method in operations
+            if method in {"get", "post"}
+        }
+        actual = {
+            ("/" + str(route.pattern).replace("<int:pk>", "{id}"), method)
+            for route in get_resolver().url_patterns
+            if str(route.pattern).startswith("api/")
+            for method in ("get", "post")
+            if hasattr(route.callback.cls, method)
+        }
+        self.assertEqual(documented, actual)

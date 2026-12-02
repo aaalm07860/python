@@ -19,6 +19,12 @@ python manage.py runserver 127.0.0.1:8000
 
 `seed_demo` creates one customer account, six sample contracts, and a staff reviewer. Set their passwords interactively with the commands above.
 
+## Interactive Swagger UI
+
+Open [Swagger UI](http://127.0.0.1:8000/docs/) with the Django server running. Expand `POST /api/token/`, choose **Try it out**, and execute it with your username and password. Copy the `access` JWT into **Authorize** without the Bearer prefix. Then expand any operation and choose **Try it out**. Use the reviewer account for staff review.
+
+The [raw OpenAPI document](http://127.0.0.1:8000/openapi.json) is served from the same application. The Swagger UI uses that document and sends requests to the same host and port.
+
 ## Demo in Postman
 
 1. Import [Seeder.postman_collection.json](docs/Seeder.postman_collection.json).

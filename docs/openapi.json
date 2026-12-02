@@ -2,11 +2,12 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Seeder Funding API",
+    "description": "Use **POST /api/token/** to sign in. Copy the access JWT into **Authorize** without the Bearer prefix. The Cash Kick review operation requires a staff JWT.",
     "version": "1.0.0"
   },
   "servers": [
     {
-      "url": "http://127.0.0.1:8000"
+      "url": "/"
     }
   ],
   "security": [
