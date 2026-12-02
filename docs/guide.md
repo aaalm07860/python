@@ -54,7 +54,7 @@ The API uses `GET` for reads and `POST` for JSON calculations, creation, and rev
 
 Use a feature branch such as `feature/seeder-funding`, open a PR into the team's target branch, and attach the coverage result and demo notes. Review the fee assumption and state transitions before merging.
 
-The GitHub workflow runs Django checks, migration checks and the coverage gate. For the SonarQube Server scan, configure repository variables `SONAR_HOST_URL` and `SONAR_PROJECT_KEY`, plus the secret `SONAR_TOKEN`. The workflow scans on pushes and manual runs with those variables set. Set the team's SonarQube quality gate to require zero applicable issues and use the local 100% coverage gate as the test threshold. A configured server and project are needed to verify the remote result. [SonarSource GitHub Action](https://github.com/SonarSource/sonarqube-scan-action)
+The GitHub workflow runs Django checks, migration checks, and the coverage gate. On the default branch it uploads the SonarQube Cloud analysis for `aaalm07860_python` and waits for the quality gate result. Add a valid `SONAR_TOKEN` as a GitHub Actions repository secret. In SonarQube Cloud, turn off Automatic Analysis before using CI-based analysis so the scanner can upload `coverage.xml`. Push these changes to the default branch or run **Seeder CI** manually on that branch. Check overall coverage and review any open findings in SonarQube Cloud. [SonarQube Cloud coverage guide](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/test-coverage/overview)
 
 ## WBS completion evidence
 
