@@ -1,3 +1,4 @@
+from django.db import transaction
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.exceptions import PermissionDenied, ValidationError
@@ -36,6 +37,7 @@ from .services import (
 
 @api_view(["POST"])
 @permission_classes([AllowAny])
+@transaction.atomic
 def register(request):
     serializer = RegisterInput(data=request.data)
     serializer.is_valid(raise_exception=True)

@@ -366,3 +366,23 @@ class FundingTests(TestCase):
                     self.assertEqual(response.status_code, 200)
                     self.assertIn(response["Content-Type"].split(";")[0], (mime_type, "application/javascript"))
                     response.close()
+
+
+    def test_registration_validates_normalized_username(self):
+        client = APIClient()
+        password = "audit-only-strong-password"
+        for username, expected in (
+            ("two words", 400),
+            ("Funding-demo", 201),
+            ("Ｆunding-demo", 400),
+        ):
+            with self.subTest(username=username):
+                response = client.post(
+                    "/api/register/", {"username": username, "password": password}, format="json"
+                )
+                self.assertEqual(response.status_code, expected)
+                if expected == 400:
+                    self.assertIn("username", response.data["error"]["details"])
+        users = get_user_model().objects
+        self.assertFalse(users.filter(username="two words").exists())
+        self.assertEqual(users.filter(username="Funding-demo").count(), 1)

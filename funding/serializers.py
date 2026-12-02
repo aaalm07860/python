@@ -2,18 +2,26 @@ from django.contrib.auth import get_user_model, password_validation
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from rest_framework import serializers
-from rest_framework.validators import UniqueValidator
 
 from .models import Account, CashKick, CashKickContract, Contract, Payment
 from .services import CENT, MAX_ALLOCATIONS, installment_date
 
 
 class RegisterInput(serializers.Serializer):
-    username = serializers.CharField(
-        max_length=150,
-        validators=[UniqueValidator(queryset=get_user_model().objects.all())],
-    )
+    username = serializers.CharField(max_length=150)
     password = serializers.CharField(write_only=True, min_length=8, trim_whitespace=False)
+
+    def validate_username(self, value):
+        user_model = get_user_model()
+        username = user_model.normalize_username(value)
+        username_field = user_model._meta.get_field(user_model.USERNAME_FIELD)
+        try:
+            username_field.run_validators(username)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.messages) from exc
+        if user_model.objects.filter(**{user_model.USERNAME_FIELD: username}).exists():
+            raise serializers.ValidationError("A user with that username already exists.", code="unique")
+        return username
 
     def validate(self, attrs):
         user_model = get_user_model()

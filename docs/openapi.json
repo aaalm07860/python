@@ -780,7 +780,8 @@
         "properties": {
           "username": {
             "type": "string",
-            "maxLength": 150
+            "maxLength": 150,
+            "description": "Django username. Normalized before validation and uniqueness checks."
           },
           "password": {
             "type": "string",

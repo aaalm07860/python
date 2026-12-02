@@ -75,7 +75,7 @@ The GitHub workflow runs Django checks, migration checks and the coverage gate. 
 
 The Postman flow covers the seeded Home dashboard, My Contracts, manual and slider selection, quote, submit, My Cash Kicks, and the approved payment schedule. Pending Cash Kicks expose an estimated maturity date for the My Cash Kicks table. The screenshot rounds available credit differently. The API keeps the exact balance of USD 709545.45 after the demo submission.
 
-Local checks passed for sixteen tests and 100% statement and branch coverage in the measured packages. A separate test against a fresh SQLite file submitted pairs of concurrent requests. Same-key retry created one Cash Kick, competing full-balance requests returned one success and one conflict, and simultaneous approvals created one 12-installment schedule.
+Local checks passed for seventeen tests and 100% statement and branch coverage in the measured packages. A separate test against a fresh SQLite file submitted pairs of concurrent requests. Same-key retry created one Cash Kick, competing full-balance requests returned one success and one conflict, and simultaneous approvals created one 12-installment schedule.
 
 
 ## Workbook audit
@@ -91,8 +91,8 @@ The checklist below uses the row numbers in the workbook's `Python POC` sheet. T
 | 13, 17 | Django scaffolding, migrations, admin registrations, and seed contracts from the design screens verified. | Confirm business rules for provider-specific behavior if needed. |
 | 14–15 | GitHub Actions and SonarQube settings are present. Local statement and branch coverage is 100 percent. | Run CI on the target repository with a SonarQube project and confirm zero issues. The linked Sonar page title refers to GitLab, while the workbook also names GitHub Actions. |
 | 18–22 | Models, serializers, views, and exception handling exercised by tests and the demo flow. | Real connection and sync, credit increases, transfers, collections, and notifications need provider details or business rules. The WBS demo is through Postman. |
-| 24–25 | Sixteen tests passed. Coverage applies to the `funding` and `seeder` packages, excluding tests and generated migrations. | Remote quality-gate verification remains with rows 14–15. |
-| 27–28 | All nine collection requests verified on a fresh local database. | Present the internal and external demos. |
+| 24–25 | Seventeen tests passed. Coverage applies to the `funding` and `seeder` packages, excluding tests and generated migrations. | Remote quality-gate verification remains with rows 14–15. |
+| 27–28 | All 12 documented API operations exercised on a fresh local database. | Present the internal and external demos. |
 
 ### Workbook link checks
 
