@@ -1,0 +1,75 @@
+Project seeder {
+  database_type: 'SQLite'
+  Note: 'Application schema. Django owns auth_user and token tables.'
+}
+
+Table auth_user {
+  id integer [pk]
+  username varchar(150) [unique, not null]
+}
+
+Table accounts {
+  id bigint [pk]
+  user_id integer [not null, unique, ref: > auth_user.id]
+  credit_limit decimal(14,2) [not null]
+  term_months smallint [not null]
+  fee_rate decimal(5,2) [not null]
+}
+
+Table contracts {
+  id bigint [pk]
+  account_id bigint [not null, ref: > accounts.id]
+  reference varchar(50) [not null]
+  name varchar(100) [not null]
+  payment_frequency varchar(20) [not null]
+  payment_amount decimal(14,2) [not null]
+  financeable_amount decimal(14,2) [not null]
+
+  indexes {
+    (account_id, reference) [unique]
+  }
+}
+
+Table cash_kicks {
+  id bigint [pk]
+  account_id bigint [not null, ref: > accounts.id]
+  name varchar(100) [not null]
+  status varchar(20) [not null]
+  term_months smallint [not null]
+  fee_rate decimal(5,2) [not null]
+  payout_amount decimal(14,2) [not null]
+  payback_amount decimal(14,2) [not null]
+  fee_amount decimal(14,2) [not null]
+  created_at datetime [not null]
+  reviewed_at datetime
+  request_key uuid [not null]
+  request_fingerprint varchar(64) [not null]
+
+  indexes {
+    (account_id, request_key) [unique]
+  }
+}
+
+Table cash_kick_contracts {
+  id bigint [pk]
+  cash_kick_id bigint [not null, ref: > cash_kicks.id]
+  contract_id bigint [not null, ref: > contracts.id]
+  payout_amount decimal(14,2) [not null]
+
+  indexes {
+    (cash_kick_id, contract_id) [unique]
+  }
+}
+
+Table payments {
+  id bigint [pk]
+  cash_kick_id bigint [not null, ref: > cash_kicks.id]
+  installment_number smallint [not null]
+  due_date date [not null]
+  amount decimal(14,2) [not null]
+  status varchar(12) [not null]
+
+  indexes {
+    (cash_kick_id, installment_number) [unique]
+  }
+}

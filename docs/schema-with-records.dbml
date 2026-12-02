@@ -1,0 +1,109 @@
+// Seeder Django POC
+// The auth_user table shows only the fields relevant to this diagram.
+// Records are illustrative. The payments block shows the first installment.
+
+Table auth_user {
+  id integer [primary key]
+  username varchar(150) [not null, unique]
+}
+
+Table accounts {
+  id bigint [primary key]
+  user_id integer [not null, unique]
+  credit_limit decimal(14,2) [not null]
+  term_months smallint [not null, default: 12]
+  fee_rate decimal(5,2) [not null, default: 12.00]
+}
+
+Table contracts {
+  id bigint [primary key]
+  account_id bigint [not null]
+  reference varchar(50) [not null]
+  name varchar(100) [not null]
+  payment_frequency varchar(20) [not null, default: 'monthly']
+  payment_amount decimal(14,2) [not null]
+  financeable_amount decimal(14,2) [not null]
+
+  indexes {
+    (account_id, reference) [unique]
+  }
+}
+
+Table cash_kicks {
+  id bigint [primary key]
+  account_id bigint [not null]
+  name varchar(100) [not null]
+  status varchar(20) [not null, default: 'under_review', note: 'under_review, approved, or rejected']
+  term_months smallint [not null]
+  fee_rate decimal(5,2) [not null]
+  payout_amount decimal(14,2) [not null]
+  payback_amount decimal(14,2) [not null]
+  fee_amount decimal(14,2) [not null]
+  created_at timestamp [not null]
+  reviewed_at timestamp
+  request_key uuid [not null]
+  request_fingerprint varchar(64) [not null]
+
+  indexes {
+    (account_id, request_key) [unique]
+  }
+}
+
+Table cash_kick_contracts {
+  id bigint [primary key]
+  cash_kick_id bigint [not null]
+  contract_id bigint [not null]
+  payout_amount decimal(14,2) [not null]
+
+  indexes {
+    (cash_kick_id, contract_id) [unique]
+  }
+}
+
+Table payments {
+  id bigint [primary key]
+  cash_kick_id bigint [not null]
+  installment_number smallint [not null]
+  due_date date [not null]
+  amount decimal(14,2) [not null]
+  status varchar(12) [not null, default: 'upcoming', note: 'upcoming or paid']
+
+  indexes {
+    (cash_kick_id, installment_number) [unique]
+  }
+}
+
+Ref user_account: auth_user.id - accounts.user_id
+Ref account_contracts: contracts.account_id > accounts.id
+Ref account_cash_kicks: cash_kicks.account_id > accounts.id
+Ref cash_kick_allocations: cash_kick_contracts.cash_kick_id > cash_kicks.id
+Ref contract_allocations: cash_kick_contracts.contract_id > contracts.id
+Ref cash_kick_payments: payments.cash_kick_id > cash_kicks.id
+
+Records auth_user(id, username) {
+  1, 'seeder-demo'
+  2, 'seeder-reviewer'
+}
+
+Records accounts(id, user_id, credit_limit, term_months, fee_rate) {
+  1, 1, 880000.00, 12, 12.00
+}
+
+Records contracts(id, account_id, reference, name, payment_frequency, payment_amount, financeable_amount) {
+  1, 1, '1', 'Contract 1', 'monthly', 12000.25, 126722.64
+  2, 1, '2', 'Contract 2', 'monthly', 6000.00, 21120.00
+  3, 1, '3', 'Contract 3', 'monthly', 6000.00, 63360.00
+}
+
+Records cash_kicks(id, account_id, name, status, term_months, fee_rate, payout_amount, payback_amount, fee_amount, created_at, reviewed_at, request_key, request_fingerprint) {
+  1, 1, 'My first advance', 'approved', 12, 12.00, 150000.00, 170454.55, 20454.55, '2026-12-01 09:00:00', '2026-12-01 09:30:00', '8f14e45f-ea66-4d9b-a7e8-2c457f4b5f64', '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
+}
+
+Records cash_kick_contracts(id, cash_kick_id, contract_id, payout_amount) {
+  1, 1, 1, 126722.64
+  2, 1, 3, 23277.36
+}
+
+Records payments(id, cash_kick_id, installment_number, due_date, amount, status) {
+  1, 1, 1, '2027-01-01', 14204.55, 'upcoming'
+}

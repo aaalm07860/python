@@ -1,0 +1,85 @@
+from rest_framework import serializers
+
+from .models import CashKick, CashKickContract, Contract, Payment
+from .services import CENT, MAX_ALLOCATIONS, installment_date
+
+
+class AllocationInput(serializers.Serializer):
+    contract_id = serializers.IntegerField(min_value=1, max_value=2**63 - 1)
+    payout_amount = serializers.DecimalField(max_digits=14, decimal_places=2, min_value=CENT)
+
+
+class QuoteInput(serializers.Serializer):
+    allocations = AllocationInput(many=True, allow_empty=False, max_length=MAX_ALLOCATIONS)
+
+    def validate_allocations(self, allocations):
+        ids = [allocation["contract_id"] for allocation in allocations]
+        if len(set(ids)) != len(ids):
+            raise serializers.ValidationError("Select each contract at most once.")
+        return allocations
+
+
+class CreateInput(QuoteInput):
+    name = serializers.CharField(max_length=100)
+    request_key = serializers.UUIDField()
+
+
+class ReviewInput(serializers.Serializer):
+    status = serializers.ChoiceField(choices=[CashKick.Status.APPROVED, CashKick.Status.REJECTED])
+
+
+class QuoteOutput(serializers.Serializer):
+    term_months = serializers.IntegerField()
+    fee_rate = serializers.DecimalField(max_digits=5, decimal_places=2)
+    payout_amount = serializers.DecimalField(max_digits=14, decimal_places=2)
+    payback_amount = serializers.DecimalField(max_digits=14, decimal_places=2)
+    fee_amount = serializers.DecimalField(max_digits=14, decimal_places=2)
+
+
+class ContractOutput(serializers.ModelSerializer):
+    financed_amount = serializers.DecimalField(max_digits=14, decimal_places=2)
+    available_amount = serializers.DecimalField(max_digits=14, decimal_places=2)
+    status = serializers.ChoiceField(choices=["available", "financed"])
+
+    class Meta:
+        model = Contract
+        fields = (
+            "id", "reference", "name", "payment_frequency", "payment_amount",
+            "financed_amount", "available_amount", "status",
+        )
+
+
+class AllocationOutput(serializers.ModelSerializer):
+    class Meta:
+        model = CashKickContract
+        fields = ("contract_id", "payout_amount")
+
+
+class CashKickOutput(serializers.ModelSerializer):
+    allocations = AllocationOutput(many=True)
+    maturity_date = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CashKick
+        fields = (
+            "id", "name", "status", "term_months", "fee_rate", "payout_amount",
+            "payback_amount", "fee_amount", "created_at", "reviewed_at", "maturity_date", "allocations",
+        )
+
+    def get_maturity_date(self, cash_kick):
+        if cash_kick.status == CashKick.Status.REJECTED:
+            return None
+        start = cash_kick.reviewed_at or cash_kick.created_at
+        return installment_date(start.date(), cash_kick.term_months).isoformat()
+
+
+class PaymentOutput(serializers.ModelSerializer):
+    outstanding_amount = serializers.DecimalField(max_digits=14, decimal_places=2)
+
+    class Meta:
+        model = Payment
+        fields = ("id", "cash_kick_id", "installment_number", "due_date", "amount", "status", "outstanding_amount")
+
+
+class AutoSelectInput(serializers.Serializer):
+    target_payout = serializers.DecimalField(max_digits=14, decimal_places=2, min_value=CENT)

@@ -1,0 +1,424 @@
+{
+  "info": {
+    "name": "Seeder · Golden path",
+    "description": "Run in order against a fresh demo database. Set the customer and reviewer passwords in local collection variables.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "customer_token",
+      "value": ""
+    },
+    {
+      "key": "reviewer_token",
+      "value": ""
+    },
+    {
+      "key": "first_contract",
+      "value": ""
+    },
+    {
+      "key": "second_contract",
+      "value": ""
+    },
+    {
+      "key": "cash_kick_id",
+      "value": ""
+    },
+    {
+      "key": "request_key",
+      "value": ""
+    },
+    {
+      "key": "customer_username",
+      "value": "seeder-demo"
+    },
+    {
+      "key": "customer_password",
+      "value": ""
+    },
+    {
+      "key": "customer_refresh",
+      "value": ""
+    },
+    {
+      "key": "reviewer_username",
+      "value": "seeder-reviewer"
+    },
+    {
+      "key": "reviewer_password",
+      "value": ""
+    },
+    {
+      "key": "reviewer_refresh",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "JWT sign-in",
+      "item": [
+        {
+          "name": "Sign in as customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/token/",
+            "body": {
+              "mode": "raw",
+              "raw": "{{login_body}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"customer_token\");",
+                  "pm.collectionVariables.unset(\"customer_refresh\");",
+                  "pm.variables.set(\"login_body\", JSON.stringify({ username: pm.variables.get(\"customer_username\"), password: pm.variables.get(\"customer_password\") }));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login returned a JWT pair\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    const tokens = pm.response.json();",
+                  "    pm.expect(tokens.access).to.be.a(\"string\");",
+                  "    pm.expect(tokens.refresh).to.be.a(\"string\");",
+                  "    pm.collectionVariables.set(\"customer_token\", tokens.access);",
+                  "    pm.collectionVariables.set(\"customer_refresh\", tokens.refresh);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sign in as reviewer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/token/",
+            "body": {
+              "mode": "raw",
+              "raw": "{{login_body}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"reviewer_token\");",
+                  "pm.collectionVariables.unset(\"reviewer_refresh\");",
+                  "pm.variables.set(\"login_body\", JSON.stringify({ username: pm.variables.get(\"reviewer_username\"), password: pm.variables.get(\"reviewer_password\") }));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login returned a JWT pair\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    const tokens = pm.response.json();",
+                  "    pm.expect(tokens.access).to.be.a(\"string\");",
+                  "    pm.expect(tokens.refresh).to.be.a(\"string\");",
+                  "    pm.collectionVariables.set(\"reviewer_token\", tokens.access);",
+                  "    pm.collectionVariables.set(\"reviewer_refresh\", tokens.refresh);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 · Home dashboard",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer_token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/dashboard/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response status is 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 · My contracts",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer_token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/contracts/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response status is 200\", () => pm.response.to.have.status(200));",
+              "const contracts = pm.response.json();",
+              "pm.collectionVariables.set(\"first_contract\", contracts.find(x => x.reference === \"1\").id);",
+              "pm.collectionVariables.set(\"second_contract\", contracts.find(x => x.reference === \"3\").id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 · Slider auto-selection",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/contracts/auto-select/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"target_payout\": \"150000.00\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response status is 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 · Review quote",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/cash-kicks/quote/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"allocations\": [\n    {\n      \"contract_id\": {{first_contract}},\n      \"payout_amount\": \"126722.64\"\n    },\n    {\n      \"contract_id\": {{second_contract}},\n      \"payout_amount\": \"23277.36\"\n    }\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Payout is 150000.00\", () => pm.expect(pm.response.json().payout_amount).to.eql(\"150000.00\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 · Create cash kick",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/cash-kicks/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"My first advance\",\n  \"request_key\": \"{{request_key}}\",\n  \"allocations\": [\n    {\n      \"contract_id\": {{first_contract}},\n      \"payout_amount\": \"126722.64\"\n    },\n    {\n      \"contract_id\": {{second_contract}},\n      \"payout_amount\": \"23277.36\"\n    }\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"request_key\", pm.variables.replaceIn(\"{{$guid}}\"));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"cash_kick_id\", pm.response.json().id);",
+              "pm.test(\"Cash kick is under review\", () => pm.expect(pm.response.json().status).to.eql(\"under_review\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 · My cash kicks",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer_token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/cash-kicks/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response status is 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 · Cash kick detail",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer_token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/cash-kicks/{{cash_kick_id}}/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response status is 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 · Approve as reviewer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{reviewer_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/cash-kicks/{{cash_kick_id}}/review/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"approved\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response status is 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 · Dashboard with installments",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer_token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/dashboard/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Dashboard includes installments\", () => pm.expect(pm.response.json().payments.length).to.be.at.least(12));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
