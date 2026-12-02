@@ -6,6 +6,8 @@ from funding import views
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("api/register/", views.register, name="register"),
+    path("api/logout/", views.logout, name="logout"),
     path("api/token/", TokenObtainPairView.as_view(), name="api-token"),
     path("api/token/refresh/", TokenRefreshView.as_view(), name="api-token-refresh"),
     path("api/dashboard/", views.dashboard, name="dashboard"),

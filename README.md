@@ -26,11 +26,13 @@ python manage.py runserver 127.0.0.1:8000
 3. Run the two JWT sign-in requests, then requests 01–09 in order on a freshly migrated and seeded database. Request 02 stores the contract IDs and request 05 stores the new Cash Kick ID for the remaining requests.
 4. For a repeatable clean demo, use a separate database file with `SEEDER_DB_PATH`. Export the same path before migrating, seeding and starting the server.
 
+The standalone **Account registration and logout** folder can be run separately. Set `registration_password`, then run **Register customer** followed by **Logout registered customer**; registration generates a fresh username and stores its tokens for the logout request.
+
 [Demo walkthrough and explanation](docs/guide.md)
 
 ## JWT authentication
 
-Send `POST /api/token/` with `username` and `password` to obtain `access` and `refresh` JWTs. Use `Authorization: Bearer <access>` on every funding API request. Access tokens expire after 15 minutes. Send the refresh JWT in the JSON field `refresh` to `POST /api/token/refresh/` for a new access JWT. Refresh tokens expire after one day. The Django admin uses its browser session login.
+Send `POST /api/register/` with `username` and `password` to create a customer and receive `access` and `refresh` JWTs. New accounts start with `0.00` credit; credit must be provisioned separately. To sign out, send `POST /api/logout/` with the access JWT in the Bearer header and the user's refresh JWT in the JSON field `refresh`. Logout blacklists the refresh token, but an already-issued access token remains usable until its 15-minute expiry. Alternatively, send `POST /api/token/` with credentials to sign in, and send the refresh JWT to `POST /api/token/refresh/` for a new access JWT. Refresh tokens expire after one day. The Django admin uses its browser session login.
 
 For multi-worker deployments or tokens that survive restarts, configure a stable, secret `DJANGO_SECRET_KEY` and optionally a separate `SEEDER_JWT_SIGNING_KEY`. Without either setting, each process generates a temporary signing key at startup. [Simple JWT settings](https://django-rest-framework-simplejwt.readthedocs.io/en/stable/settings.html)
 

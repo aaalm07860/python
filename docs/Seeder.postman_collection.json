@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Seeder · Golden path",
-    "description": "Run in order against a fresh demo database. Set the customer and reviewer passwords in local collection variables.",
+    "description": "Run the golden path in order against a fresh demo database. Set customer and reviewer passwords in local collection variables. The standalone registration/logout folder uses registration_password.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -55,6 +55,22 @@
     },
     {
       "key": "reviewer_refresh",
+      "value": ""
+    },
+    {
+      "key": "registration_username",
+      "value": ""
+    },
+    {
+      "key": "registration_password",
+      "value": ""
+    },
+    {
+      "key": "registered_access",
+      "value": ""
+    },
+    {
+      "key": "registered_refresh",
       "value": ""
     }
   ],
@@ -417,6 +433,94 @@
               "pm.test(\"Dashboard includes installments\", () => pm.expect(pm.response.json().payments.length).to.be.at.least(12));"
             ]
           }
+        }
+      ]
+    },
+    {
+      "name": "Account registration and logout (standalone)",
+      "item": [
+        {
+          "name": "Register customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/register/",
+            "body": {
+              "mode": "raw",
+              "raw": "{{registration_body}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"registered_access\");",
+                  "pm.collectionVariables.unset(\"registered_refresh\");",
+                  "const username = \"postman-\" + pm.variables.replaceIn(\"{{$guid}}\");",
+                  "pm.collectionVariables.set(\"registration_username\", username);",
+                  "pm.variables.set(\"registration_body\", JSON.stringify({ username, password: pm.variables.get(\"registration_password\") }));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Registration returned 201\", () => pm.response.to.have.status(201));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"Registration returned user and JWT pair\", () => {",
+                  "    pm.expect(result.username).to.eql(pm.collectionVariables.get(\"registration_username\"));",
+                  "    pm.expect(result.access).to.be.a(\"string\");",
+                  "    pm.expect(result.refresh).to.be.a(\"string\");",
+                  "});",
+                  "pm.collectionVariables.set(\"registered_access\", result.access);",
+                  "pm.collectionVariables.set(\"registered_refresh\", result.refresh);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout registered customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{registered_access}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/logout/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{registered_refresh}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Logout returned 205\", () => pm.response.to.have.status(205));",
+                  "pm.collectionVariables.unset(\"registered_access\");",
+                  "pm.collectionVariables.unset(\"registered_refresh\");"
+                ]
+              }
+            }
+          ]
         }
       ]
     }

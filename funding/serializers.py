@@ -1,7 +1,41 @@
+from django.contrib.auth import get_user_model, password_validation
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import transaction
 from rest_framework import serializers
+from rest_framework.validators import UniqueValidator
 
-from .models import CashKick, CashKickContract, Contract, Payment
+from .models import Account, CashKick, CashKickContract, Contract, Payment
 from .services import CENT, MAX_ALLOCATIONS, installment_date
+
+
+class RegisterInput(serializers.Serializer):
+    username = serializers.CharField(
+        max_length=150,
+        validators=[UniqueValidator(queryset=get_user_model().objects.all())],
+    )
+    password = serializers.CharField(write_only=True, min_length=8, trim_whitespace=False)
+
+    def validate(self, attrs):
+        user_model = get_user_model()
+        user = user_model(**{user_model.USERNAME_FIELD: attrs["username"]})
+        try:
+            password_validation.validate_password(attrs["password"], user=user)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError({"password": exc.messages}) from exc
+        return attrs
+
+    @transaction.atomic
+    def create(self, validated_data):
+        user = get_user_model().objects.create_user(
+            username=validated_data["username"],
+            password=validated_data["password"],
+        )
+        Account.objects.create(user=user, credit_limit=0)
+        return user
+
+
+class LogoutInput(serializers.Serializer):
+    refresh = serializers.CharField()
 
 
 class AllocationInput(serializers.Serializer):

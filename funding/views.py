@@ -1,8 +1,12 @@
+from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.generics import get_object_or_404
-from rest_framework.permissions import IsAdminUser
+from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.reverse import reverse
+from rest_framework_simplejwt.settings import api_settings
+from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 
 from .models import Payment
 from .serializers import (
@@ -11,9 +15,11 @@ from .serializers import (
     CashKickOutput,
     ContractOutput,
     CreateInput,
+    LogoutInput,
     PaymentOutput,
     QuoteInput,
     QuoteOutput,
+    RegisterInput,
     ReviewInput,
 )
 from .services import (
@@ -26,6 +32,39 @@ from .services import (
     quote,
     review_cash_kick,
 )
+
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+def register(request):
+    serializer = RegisterInput(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    user = serializer.save()
+    refresh = RefreshToken.for_user(user)
+    return Response(
+        {
+            "id": user.pk,
+            "username": user.get_username(),
+            "access": str(refresh.access_token),
+            "refresh": str(refresh),
+        },
+        status=status.HTTP_201_CREATED,
+    )
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def logout(request):
+    serializer = LogoutInput(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    try:
+        refresh = RefreshToken(serializer.validated_data["refresh"])
+    except TokenError as exc:
+        raise ValidationError({"refresh": "Invalid or expired refresh token."}) from exc
+    if str(refresh.get(api_settings.USER_ID_CLAIM)) != str(request.user.pk):
+        raise PermissionDenied("The refresh token does not belong to the authenticated user.")
+    refresh.blacklist()
+    return Response(status=status.HTTP_205_RESET_CONTENT)
 
 
 @api_view(["GET"])

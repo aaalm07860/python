@@ -69,6 +69,8 @@ sequenceDiagram
 
 | Method and path | JSON request body | Success response |
 |---|---|---|
+| `POST /api/register/` | `username`, `password` | `201` new customer and an `access` / `refresh` JWT pair. Creates an account with `0.00` credit. |
+| `POST /api/logout/` | `refresh` | `205` and blacklists that refresh token. Requires the matching user's access JWT. |
 | `POST /api/token/` | `username`, `password` | `200` object with `access` and `refresh` JWTs. |
 | `POST /api/token/refresh/` | `refresh` | `200` object with a new `access` JWT. |
 | `GET /api/dashboard/` | — | `200` dashboard object with credit, outstanding balance, next payment, and installments. |
@@ -107,7 +109,7 @@ The demo returns `200 OK` with this quote.
 
 ## Auth and error responses
 
-Every funding endpoint requires the `Authorization: Bearer <access>` header. Sign-in uses credentials, and refresh uses the refresh JWT in the JSON body. Invalid input returns `400`, missing or invalid authentication returns `401`, and review without staff access returns `403`. An unavailable account or Cash Kick returns `404`. Balance conflicts, conflicting UUID reuse, and attempts to reverse a completed review return `409`.
+Every funding endpoint requires the `Authorization: Bearer <access>` header, except registration and sign-in. Registration creates the user and a zero-credit account; credit must be provisioned separately. Logout requires both a valid access JWT and the matching refresh JWT. It blacklists the refresh JWT, while any already-issued access JWT remains valid until its 15-minute expiry. Refresh uses the refresh JWT in the JSON body. Invalid input returns `400`, missing or invalid authentication returns `401`, and review without staff access or logout with another user's token returns `403`. An unavailable account or Cash Kick returns `404`. Balance conflicts, conflicting UUID reuse, and attempts to reverse a completed review return `409`.
 
 **Demo explanation.** A quote previews the calculation. On submission, the server checks ownership and balances again. Retrying with the same request key and payload returns the existing Cash Kick. Approval adds installments to the dashboard. Rejection releases the reserved credit.
 

@@ -6,6 +6,7 @@ from uuid import uuid4
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.test import TestCase
+from django.test.utils import override_settings
 from rest_framework.test import APIClient
 from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 
@@ -222,6 +223,105 @@ class FundingTests(TestCase):
         )
         self.assertEqual(
             client.post("/api/token/", {"username": self.customer.username, "password": "wrong"}, format="json").status_code,
+            401,
+        )
+
+    def test_registration_creates_zero_credit_account_and_returns_jwts(self):
+        client = APIClient()
+        response = client.post(
+            "/api/register/",
+            {"username": "new-customer", "password": "test-registration-password"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual(set(response.data), {"id", "username", "access", "refresh"})
+        user = get_user_model().objects.get(username="new-customer")
+        self.assertTrue(user.check_password("test-registration-password"))
+        self.assertEqual(Account.objects.get(user=user).credit_limit, Decimal("0.00"))
+        self.assertEqual(
+            client.get(
+                "/api/contracts/",
+                HTTP_AUTHORIZATION=f"Bearer {response.data['access']}",
+            ).json(),
+            [],
+        )
+        self.assertEqual(
+            client.post(
+                "/api/token/refresh/",
+                {"refresh": response.data["refresh"]},
+                format="json",
+            ).status_code,
+            200,
+        )
+        self.assertEqual(
+            client.post(
+                "/api/register/",
+                {"username": "new-customer", "password": "test-registration-password"},
+                format="json",
+            ).status_code,
+            400,
+        )
+        self.assertEqual(
+            client.post(
+                "/api/register/",
+                {"username": "short-password", "password": "short"},
+                format="json",
+            ).status_code,
+            400,
+        )
+
+    @override_settings(
+        AUTH_PASSWORD_VALIDATORS=[
+            {
+                "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+                "OPTIONS": {"min_length": 12},
+            }
+        ]
+    )
+    def test_registration_uses_configured_password_validators(self):
+        response = APIClient().post(
+            "/api/register/",
+            {"username": "weak-password", "password": "only-eight"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("password", response.data["error"]["details"])
+
+    def test_logout_blacklists_only_the_current_users_refresh_token(self):
+        client = self.as_user(self.customer)
+        other_refresh = str(RefreshToken.for_user(self.other.user))
+        self.assertEqual(
+            client.post("/api/logout/", {"refresh": other_refresh}, format="json").status_code,
+            403,
+        )
+
+        refresh = RefreshToken.for_user(self.customer)
+        response = client.post(
+            "/api/logout/",
+            {"refresh": str(refresh)},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 205)
+        self.assertIsNone(response.data)
+        self.assertEqual(
+            client.post(
+                "/api/token/refresh/",
+                {"refresh": str(refresh)},
+                format="json",
+            ).status_code,
+            401,
+        )
+        self.assertEqual(client.get("/api/dashboard/").status_code, 200)
+        self.assertEqual(
+            client.post(
+                "/api/logout/",
+                {"refresh": str(refresh)},
+                format="json",
+            ).status_code,
+            400,
+        )
+        self.assertEqual(
+            APIClient().post("/api/logout/", {"refresh": str(refresh)}, format="json").status_code,
             401,
         )
 
