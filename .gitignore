@@ -7,3 +7,5 @@ coverage.xml
 htmlcov/
 .env
 .scannerwork/
+
+.env.seeder-showcase

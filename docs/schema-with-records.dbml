@@ -1,10 +1,12 @@
 // Seeder Django POC
 // The auth_user table shows only the fields relevant to this diagram.
-// Records are illustrative. The payments block shows the first installment.
+// Records are illustrative. The approved Cash Kick has a complete payment schedule.
 
 Table auth_user {
   id integer [primary key]
   username varchar(150) [not null, unique]
+  is_staff boolean [not null]
+  is_superuser boolean [not null]
 }
 
 Table accounts {
@@ -13,6 +15,12 @@ Table accounts {
   credit_limit decimal(14,2) [not null]
   term_months smallint [not null, default: 12]
   fee_rate decimal(5,2) [not null, default: 12.00]
+
+  checks {
+    `term_months >= 1` [name: 'account_positive_term']
+    `credit_limit >= 0` [name: 'account_nonnegative_credit']
+    `fee_rate >= 0 AND fee_rate <= 99` [name: 'account_valid_fee_rate']
+  }
 }
 
 Table contracts {
@@ -26,6 +34,10 @@ Table contracts {
 
   indexes {
     (account_id, reference) [unique]
+  }
+
+  checks {
+    `payment_amount > 0 AND financeable_amount > 0` [name: 'contract_positive_amounts']
   }
 }
 
@@ -58,6 +70,10 @@ Table cash_kick_contracts {
   indexes {
     (cash_kick_id, contract_id) [unique]
   }
+
+  checks {
+    `payout_amount > 0` [name: 'allocation_positive_payout']
+  }
 }
 
 Table payments {
@@ -73,6 +89,25 @@ Table payments {
   }
 }
 
+
+Table token_blacklist_outstandingtoken {
+  id bigint [primary key]
+  user_id integer
+  jti varchar(255) [not null, unique]
+  token text [not null]
+  created_at datetime
+  expires_at datetime [not null]
+}
+
+Table token_blacklist_blacklistedtoken {
+  id bigint [primary key]
+  token_id bigint [not null, unique]
+  blacklisted_at datetime [not null]
+}
+
+Ref outstanding_token_user: token_blacklist_outstandingtoken.user_id > auth_user.id
+Ref blacklisted_token: token_blacklist_outstandingtoken.id - token_blacklist_blacklistedtoken.token_id
+
 Ref user_account: auth_user.id - accounts.user_id
 Ref account_contracts: contracts.account_id > accounts.id
 Ref account_cash_kicks: cash_kicks.account_id > accounts.id
@@ -80,30 +115,47 @@ Ref cash_kick_allocations: cash_kick_contracts.cash_kick_id > cash_kicks.id
 Ref contract_allocations: cash_kick_contracts.contract_id > contracts.id
 Ref cash_kick_payments: payments.cash_kick_id > cash_kicks.id
 
-Records auth_user(id, username) {
-  1, 'seeder-demo'
-  2, 'seeder-reviewer'
+Records auth_user(id, username, is_staff, is_superuser) {
+  1, 'seeder-demo', false, false
+  2, 'seeder-reviewer', true, false
+  3, 'admin', true, true
 }
 
 Records accounts(id, user_id, credit_limit, term_months, fee_rate) {
   1, 1, 880000.00, 12, 12.00
+  2, 3, 60000.00, 12, 12.00
 }
 
 Records contracts(id, account_id, reference, name, payment_frequency, payment_amount, financeable_amount) {
   1, 1, '1', 'Contract 1', 'monthly', 12000.25, 126722.64
   2, 1, '2', 'Contract 2', 'monthly', 6000.00, 21120.00
   3, 1, '3', 'Contract 3', 'monthly', 6000.00, 63360.00
+  4, 2, 'ADMIN-01', 'Office services contract', 'monthly', 2400.00, 22000.00
+  5, 2, 'ADMIN-02', 'Maintenance contract', 'monthly', 1600.00, 14000.00
 }
 
 Records cash_kicks(id, account_id, name, status, term_months, fee_rate, payout_amount, payback_amount, fee_amount, created_at, reviewed_at, request_key, request_fingerprint) {
   1, 1, 'My first advance', 'approved', 12, 12.00, 150000.00, 170454.55, 20454.55, '2026-12-01 09:00:00', '2026-12-01 09:30:00', '8f14e45f-ea66-4d9b-a7e8-2c457f4b5f64', '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
+  2, 2, 'Admin equipment demo', 'under_review', 12, 12.00, 5000.00, 5681.82, 681.82, '2026-12-01 10:00:00', null, '14e484f1-ba68-4d2c-a24f-58c9fafc9f2c', 'abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789'
 }
 
 Records cash_kick_contracts(id, cash_kick_id, contract_id, payout_amount) {
   1, 1, 1, 126722.64
   2, 1, 3, 23277.36
+  3, 2, 5, 5000.00
 }
 
 Records payments(id, cash_kick_id, installment_number, due_date, amount, status) {
   1, 1, 1, '2027-01-01', 14204.55, 'upcoming'
+  2, 1, 2, '2027-02-01', 14204.55, 'upcoming'
+  3, 1, 3, '2027-03-01', 14204.55, 'upcoming'
+  4, 1, 4, '2027-04-01', 14204.55, 'upcoming'
+  5, 1, 5, '2027-05-01', 14204.55, 'upcoming'
+  6, 1, 6, '2027-06-01', 14204.55, 'upcoming'
+  7, 1, 7, '2027-07-01', 14204.55, 'upcoming'
+  8, 1, 8, '2027-08-01', 14204.54, 'upcoming'
+  9, 1, 9, '2027-09-01', 14204.54, 'upcoming'
+  10, 1, 10, '2027-10-01', 14204.54, 'upcoming'
+  11, 1, 11, '2027-11-01', 14204.54, 'upcoming'
+  12, 1, 12, '2027-12-01', 14204.54, 'upcoming'
 }

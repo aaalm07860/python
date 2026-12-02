@@ -169,6 +169,39 @@
               }
             }
           ]
+        },
+        {
+          "name": "Refresh customer access",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/token/refresh/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{customer_refresh}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Refresh returns a new access JWT\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    const access = pm.response.json().access;",
+                  "    pm.expect(access).to.be.a(\"string\");",
+                  "    pm.collectionVariables.set(\"customer_token\", access);",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     },

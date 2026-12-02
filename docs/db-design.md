@@ -1,6 +1,6 @@
 # Seeder database design
 
-The diagram shows the application tables in SQLite and the Django user they reference. Django also manages authentication, admin, and session tables.
+The diagram shows the application tables in SQLite and the Django user they reference. Django also manages authentication, admin, and session tables. The DBML includes the Simple JWT outstanding-token and blacklist tables used by logout. The ER diagram below focuses on funding relationships.
 
 ## From user story to schema
 
@@ -89,4 +89,4 @@ erDiagram
 
 **Demo explanation.** A Cash Kick can be funded by several contracts. The join table records the payout allocated to each contract, leaving its unused balance available for another request. The Cash Kick stores its agreed fee and payback. Approval creates installments from that payback amount.
 
-[DbDiagram import file](schema.dbml) · [Django models](../funding/models.py) · [API flow](api-design.md)
+[Schema with sample records](schema-with-records.dbml) · [DbDiagram import file](schema.dbml) · [Django models](../funding/models.py) · [API flow](api-design.md)

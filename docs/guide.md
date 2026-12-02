@@ -2,7 +2,7 @@
 
 ## Demo flow
 
-Set the demo passwords and run both JWT sign-in requests before steps 01–09. [Local setup](../README.md#run-locally)
+Set the demo passwords and run the JWT sign-in and refresh folder before steps 01–09. [Local setup](../README.md#run-locally)
 
 A customer selects contracts manually or enters a payout target for automatic selection. The API previews the fee and payback. On submission, it revalidates balances and saves the Cash Kick under review. Staff approval creates installments for the dashboard.
 
@@ -20,6 +20,10 @@ A customer selects contracts manually or enters a payout target for automatic se
 For the internal demo, resend step 05 using the original body and `request_key`. Disable the pre-request script for that replay because it generates a fresh key on each run. The API returns `200` with the same ID. Duplicate contract selection returns `400`, a balance conflict returns `409`, and a customer token on the review endpoint returns `403`.
 
 For the external demo, run steps 01–09 on a fresh database and show how the response fields correspond to the design screens.
+
+## Existing showcase data
+
+Use the local showcase customer credentials to sign in, then run the dashboard, contracts, and Cash Kick read requests. The showcase customer has six contracts, three Cash Kicks in different review states, and twelve installments. The admin has a separate funding account with two contracts and two Cash Kicks. Run the full write demo against a fresh seeded database.
 
 ## Database decisions
 
@@ -71,7 +75,7 @@ The GitHub workflow runs Django checks, migration checks and the coverage gate. 
 
 The Postman flow covers the seeded Home dashboard, My Contracts, manual and slider selection, quote, submit, My Cash Kicks, and the approved payment schedule. Pending Cash Kicks expose an estimated maturity date for the My Cash Kicks table. The screenshot rounds available credit differently. The API keeps the exact balance of USD 709545.45 after the demo submission.
 
-Local checks passed for ten tests and 100% statement and branch coverage in the measured packages. A separate test against a fresh SQLite file submitted pairs of concurrent requests. Same-key retry created one Cash Kick, competing full-balance requests returned one success and one conflict, and simultaneous approvals created one 12-installment schedule.
+Local checks passed for sixteen tests and 100% statement and branch coverage in the measured packages. A separate test against a fresh SQLite file submitted pairs of concurrent requests. Same-key retry created one Cash Kick, competing full-balance requests returned one success and one conflict, and simultaneous approvals created one 12-installment schedule.
 
 
 ## Workbook audit
@@ -87,7 +91,7 @@ The checklist below uses the row numbers in the workbook's `Python POC` sheet. T
 | 13, 17 | Django scaffolding, migrations, admin registrations, and seed contracts from the design screens verified. | Confirm business rules for provider-specific behavior if needed. |
 | 14–15 | GitHub Actions and SonarQube settings are present. Local statement and branch coverage is 100 percent. | Run CI on the target repository with a SonarQube project and confirm zero issues. The linked Sonar page title refers to GitLab, while the workbook also names GitHub Actions. |
 | 18–22 | Models, serializers, views, and exception handling exercised by tests and the demo flow. | Real connection and sync, credit increases, transfers, collections, and notifications need provider details or business rules. The WBS demo is through Postman. |
-| 24–25 | Ten tests passed. Coverage applies to the `funding` and `seeder` packages, excluding tests and generated migrations. | Remote quality-gate verification remains with rows 14–15. |
+| 24–25 | Sixteen tests passed. Coverage applies to the `funding` and `seeder` packages, excluding tests and generated migrations. | Remote quality-gate verification remains with rows 14–15. |
 | 27–28 | All nine collection requests verified on a fresh local database. | Present the internal and external demos. |
 
 ### Workbook link checks

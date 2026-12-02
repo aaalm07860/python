@@ -567,4 +567,54 @@
       </root>
     </mxGraphModel>
   </diagram>
+  <diagram id="seeder-account-auth" name="Registration and Logout">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="1600" pageHeight="620" background="#F1F5F9">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="" style="rounded=1;arcSize=9;fillColor=#0F172A;strokeColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="32" width="1520" height="105" />
+        </mxCell>
+        <mxCell id="3" value="Seeder API Design — Registration and Logout" style="text;html=0;align=left;verticalAlign=middle;spacing=0;fontSize=35;fontColor=#FFFFFF;fontFamily=Arial;fontStyle=1;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="66" y="55" width="1474" height="45" />
+        </mxCell>
+        <mxCell id="4" value="" style="rounded=1;arcSize=9;fillColor=#FFFFFF;strokeColor=#CBD5E1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="48" y="158" width="1504" height="185" />
+        </mxCell>
+        <mxCell id="5" value="POST /api/register/" style="text;html=0;align=left;verticalAlign=middle;spacing=0;fontSize=26;fontColor=#047857;fontFamily=Arial;fontStyle=1;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="70" y="171" width="1470" height="36" />
+        </mxCell>
+        <mxCell id="6" value="Request: JSON with username and password." style="text;html=0;align=left;verticalAlign=middle;spacing=0;fontSize=20;fontColor=#334155;fontFamily=Arial;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="70" y="213" width="1470" height="30" />
+        </mxCell>
+        <mxCell id="7" value="201 Created: customer ID, username, access JWT and refresh JWT." style="text;html=0;align=left;verticalAlign=middle;spacing=0;fontSize=20;fontColor=#334155;fontFamily=Arial;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="70" y="240" width="1470" height="30" />
+        </mxCell>
+        <mxCell id="8" value="Creates a customer funding account with zero available credit." style="text;html=0;align=left;verticalAlign=middle;spacing=0;fontSize=20;fontColor=#334155;fontFamily=Arial;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="70" y="267" width="1470" height="30" />
+        </mxCell>
+        <mxCell id="9" value="400: invalid fields, duplicate username or rejected password." style="text;html=0;align=left;verticalAlign=middle;spacing=0;fontSize=20;fontColor=#334155;fontFamily=Arial;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="70" y="294" width="1470" height="30" />
+        </mxCell>
+        <mxCell id="10" value="" style="rounded=1;arcSize=9;fillColor=#FFFFFF;strokeColor=#CBD5E1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="48" y="363" width="1504" height="185" />
+        </mxCell>
+        <mxCell id="11" value="POST /api/logout/" style="text;html=0;align=left;verticalAlign=middle;spacing=0;fontSize=26;fontColor=#047857;fontFamily=Arial;fontStyle=1;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="70" y="376" width="1470" height="36" />
+        </mxCell>
+        <mxCell id="12" value="Request: Bearer access JWT and JSON containing the same user's refresh JWT." style="text;html=0;align=left;verticalAlign=middle;spacing=0;fontSize=20;fontColor=#334155;fontFamily=Arial;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="70" y="418" width="1470" height="30" />
+        </mxCell>
+        <mxCell id="13" value="205 Reset Content: the refresh JWT is blacklisted. The response has no body." style="text;html=0;align=left;verticalAlign=middle;spacing=0;fontSize=20;fontColor=#334155;fontFamily=Arial;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="70" y="445" width="1470" height="30" />
+        </mxCell>
+        <mxCell id="14" value="An issued access JWT remains usable until its 15-minute expiry." style="text;html=0;align=left;verticalAlign=middle;spacing=0;fontSize=20;fontColor=#334155;fontFamily=Arial;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="70" y="472" width="1470" height="30" />
+        </mxCell>
+        <mxCell id="15" value="400: invalid refresh. 401: invalid access. 403: refresh belongs to another user." style="text;html=0;align=left;verticalAlign=middle;spacing=0;fontSize=20;fontColor=#334155;fontFamily=Arial;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="70" y="499" width="1470" height="30" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
 </mxfile>

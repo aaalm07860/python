@@ -23,7 +23,7 @@ python manage.py runserver 127.0.0.1:8000
 
 1. Import [Seeder.postman_collection.json](docs/Seeder.postman_collection.json).
 2. Enter the passwords in the local `customer_password` and `reviewer_password` variables. Check `base_url` points to the running server.
-3. Run the two JWT sign-in requests, then requests 01–09 in order on a freshly migrated and seeded database. Request 02 stores the contract IDs and request 05 stores the new Cash Kick ID for the remaining requests.
+3. Run the JWT sign-in and refresh folder, then requests 01–09 in order on a freshly migrated and seeded database. Request 02 stores the contract IDs and request 05 stores the new Cash Kick ID for the remaining requests.
 4. For a repeatable clean demo, use a separate database file with `SEEDER_DB_PATH`. Export the same path before migrating, seeding and starting the server.
 
 The standalone **Account registration and logout** folder can be run separately. Set `registration_password`, then run **Register customer** followed by **Logout registered customer**; registration generates a fresh username and stores its tokens for the logout request.
