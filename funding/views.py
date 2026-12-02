@@ -34,7 +34,7 @@ from .services import (
     review_cash_kick,
 )
 
-
+#hello
 @api_view(["POST"])
 @permission_classes([AllowAny])
 @transaction.atomic
