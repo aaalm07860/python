@@ -1,7 +1,7 @@
 import calendar
 import hashlib
 import json
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal, ROUND_CEILING, ROUND_HALF_UP
 
 from django.db import transaction
 from django.db.models import F, Q, Sum
@@ -43,6 +43,10 @@ def contracts_with_balances(account):
 
 
 def quote(account, allocations):
+    if not allocations:
+        return dict(term_months=account.term_months, fee_rate=ZERO, payout_amount=ZERO,
+                    fee_amount=ZERO, payback_amount=ZERO)
+
     contracts = {
         contract.id: contract
         for contract in contracts_with_balances(account).filter(
@@ -125,16 +129,32 @@ def review_cash_kick(pk, status):
     return cash_kick
 
 
-def auto_select(account, target_payout):
-    remaining = target_payout
-    allocations = []
-    eligible = (
+def selectable_contracts(account):
+    return (
         contracts_with_balances(account)
         .annotate(available_amount=F("financeable_amount") - F("financed_amount"))
         .filter(available_amount__gte=CENT / 2)
         .order_by("-available_amount", "id")
-    )
-    for contract in eligible[:MAX_ALLOCATIONS]:
+    )[:MAX_ALLOCATIONS]
+
+
+def maximum_payout(account, credit):
+    payout_fraction = 1 - account.fee_rate / 100
+    # Half-up rounds the upper half-cent boundary to the next cent.
+    credit_boundary = (min(credit, MAX_AMOUNT) + CENT / 2) * payout_fraction
+    credit_cap = credit_boundary.quantize(CENT, rounding=ROUND_CEILING) - CENT
+    contract_cap = sum((contract.available_amount.quantize(CENT) for contract in selectable_contracts(account)), ZERO)
+    payout = min(credit_cap, contract_cap)
+    payback = (payout / payout_fraction).quantize(CENT, rounding=ROUND_HALF_UP)
+    return payout if payback >= account.term_months * CENT else ZERO
+
+
+def allocate_contracts_for_payout(account, target_payout):
+    if target_payout == ZERO:
+        return []
+    remaining = target_payout
+    allocations = []
+    for contract in selectable_contracts(account):
         amount = min(remaining, contract.available_amount.quantize(CENT))
         allocations.append({"contract_id": contract.id, "payout_amount": amount})
         remaining -= amount

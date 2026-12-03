@@ -4,7 +4,7 @@ from django.db import transaction
 from rest_framework import serializers
 
 from .models import Account, CashKick, CashKickContract, Contract, Payment
-from .services import CENT, MAX_ALLOCATIONS, installment_date
+from .services import CENT, MAX_ALLOCATIONS, ZERO, installment_date
 
 
 class RegisterInput(serializers.Serializer):
@@ -61,6 +61,20 @@ class QuoteInput(serializers.Serializer):
         return allocations
 
 
+class CashKickActionInput(serializers.Serializer):
+    action = serializers.ChoiceField(choices=["preview", "create"], default="create")
+
+
+class PreviewInput(QuoteInput):
+    allocations = AllocationInput(many=True, required=False, max_length=MAX_ALLOCATIONS)
+    target_payout = serializers.DecimalField(max_digits=14, decimal_places=2, min_value=ZERO, required=False)
+
+    def validate(self, attrs):
+        if len(attrs) != 1:
+            raise serializers.ValidationError("Provide either allocations or target_payout.")
+        return attrs
+
+
 class CreateInput(QuoteInput):
     name = serializers.CharField(max_length=100)
     request_key = serializers.UUIDField()
@@ -82,12 +96,14 @@ class ContractOutput(serializers.ModelSerializer):
     financed_amount = serializers.DecimalField(max_digits=14, decimal_places=2)
     available_amount = serializers.DecimalField(max_digits=14, decimal_places=2)
     status = serializers.ChoiceField(choices=["available", "financed"])
+    term_months = serializers.IntegerField(read_only=True)
+    fee_rate = serializers.DecimalField(max_digits=5, decimal_places=2, read_only=True)
 
     class Meta:
         model = Contract
         fields = (
             "id", "reference", "name", "payment_frequency", "payment_amount",
-            "financed_amount", "available_amount", "status",
+            "financed_amount", "available_amount", "status", "term_months", "fee_rate",
         )
 
 
@@ -121,7 +137,3 @@ class PaymentOutput(serializers.ModelSerializer):
     class Meta:
         model = Payment
         fields = ("id", "cash_kick_id", "installment_number", "due_date", "amount", "status", "outstanding_amount")
-
-
-class AutoSelectInput(serializers.Serializer):
-    target_payout = serializers.DecimalField(max_digits=14, decimal_places=2, min_value=CENT)

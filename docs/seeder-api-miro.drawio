@@ -53,7 +53,7 @@
         <mxCell id="17" value="Manual selection or" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=16;fontColor=#334155;fontFamily=Arial;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="678" y="294" width="244" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="18" value="POST auto-select" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=16;fontColor=#334155;fontFamily=Arial;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+        <mxCell id="18" value="POST slider preview" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=16;fontColor=#334155;fontFamily=Arial;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="678" y="315" width="244" height="23" as="geometry" />
         </mxCell>
         <mxCell id="19" value="" style="rounded=1;arcSize=12;fillColor=#FFFFFF;strokeColor=#CBD5E1;" vertex="1" parent="1">
@@ -62,7 +62,7 @@
         <mxCell id="20" value="Preview quote" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=21;fontColor=#1D4ED8;fontFamily=Arial;fontStyle=1;fillColor=none;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="984" y="262" width="244" height="28" as="geometry" />
         </mxCell>
-        <mxCell id="21" value="POST quote" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=16;fontColor=#334155;fontFamily=Arial;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+        <mxCell id="21" value="POST manual preview" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=16;fontColor=#334155;fontFamily=Arial;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="984" y="294" width="244" height="23" as="geometry" />
         </mxCell>
         <mxCell id="22" value="See payout, fee, payback" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=16;fontColor=#334155;fontFamily=Arial;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
@@ -110,7 +110,7 @@
         <mxCell id="36" value="Staff review" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=21;fontColor=#6D28D9;fontFamily=Arial;fontStyle=1;fillColor=none;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="372" y="415" width="244" height="28" as="geometry" />
         </mxCell>
-        <mxCell id="37" value="POST review" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=16;fontColor=#334155;fontFamily=Arial;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+        <mxCell id="37" value="PATCH Cash Kick" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=16;fontColor=#334155;fontFamily=Arial;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="372" y="447" width="244" height="23" as="geometry" />
         </mxCell>
         <mxCell id="38" value="Send approved or rejected" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=16;fontColor=#334155;fontFamily=Arial;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
@@ -255,16 +255,16 @@
         <mxCell id="81" value="" style="rounded=1;arcSize=12;fillColor=#FFFFFF;strokeColor=#CBD5E1;" vertex="1" parent="1">
           <mxGeometry x="48" y="1013" width="740" height="170" as="geometry" />
         </mxCell>
-        <mxCell id="82" value="POST /api/contracts/auto-select/" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=21;fontColor=#047857;fontFamily=Courier New;fontStyle=1;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+        <mxCell id="82" value="POST /api/cash-kicks/ — slider preview" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=21;fontColor=#047857;fontFamily=Courier New;fontStyle=1;fillColor=none;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="66" y="1026" width="704" height="28" as="geometry" />
         </mxCell>
         <mxCell id="83" value="Customer  |  Errors 400 / 401 / 404 / 409" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=16;fontColor=#334155;fontFamily=Courier New;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="66" y="1058" width="704" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="84" value="{&quot;target_payout&quot;:&quot;150000.00&quot;}" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=16;fontColor=#334155;fontFamily=Courier New;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+        <mxCell id="84" value="{&quot;action&quot;:&quot;preview&quot;,&quot;target_payout&quot;:&quot;150000.00&quot;}" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=16;fontColor=#334155;fontFamily=Courier New;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="66" y="1079" width="704" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="85" value="200 → {allocations: Allocation[], quote: Quote}" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=16;fontColor=#334155;fontFamily=Courier New;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+        <mxCell id="85" value="200 → allocations, selected_contract_count and quote" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=16;fontColor=#334155;fontFamily=Courier New;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="66" y="1100" width="704" height="23" as="geometry" />
         </mxCell>
         <mxCell id="86" value="Largest remaining contract balances first. ID breaks ties." style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=16;fontColor=#334155;fontFamily=Courier New;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
@@ -273,16 +273,16 @@
         <mxCell id="87" value="" style="rounded=1;arcSize=12;fillColor=#FFFFFF;strokeColor=#CBD5E1;" vertex="1" parent="1">
           <mxGeometry x="812" y="1013" width="740" height="170" as="geometry" />
         </mxCell>
-        <mxCell id="88" value="POST /api/cash-kicks/quote/" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=21;fontColor=#047857;fontFamily=Courier New;fontStyle=1;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+        <mxCell id="88" value="POST /api/cash-kicks/ — manual preview" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=21;fontColor=#047857;fontFamily=Courier New;fontStyle=1;fillColor=none;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="830" y="1026" width="704" height="28" as="geometry" />
         </mxCell>
         <mxCell id="89" value="Customer  |  Errors 400 / 401 / 404 / 409" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=16;fontColor=#334155;fontFamily=Courier New;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="830" y="1058" width="704" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="90" value="{&quot;allocations&quot;:[{&quot;contract_id&quot;:1,&quot;payout_amount&quot;:&quot;1000.00&quot;}]}" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=16;fontColor=#334155;fontFamily=Courier New;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+        <mxCell id="90" value="{&quot;action&quot;:&quot;preview&quot;,&quot;allocations&quot;:[{&quot;contract_id&quot;:1,&quot;payout_amount&quot;:&quot;1000.00&quot;}]}" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=16;fontColor=#334155;fontFamily=Courier New;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="830" y="1079" width="704" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="91" value="200 → Quote" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=16;fontColor=#334155;fontFamily=Courier New;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+        <mxCell id="91" value="200 → allocations, selected_contract_count and quote" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=16;fontColor=#334155;fontFamily=Courier New;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="830" y="1100" width="704" height="23" as="geometry" />
         </mxCell>
         <mxCell id="92" value="Checks current balances without reserving credit." style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=16;fontColor=#334155;fontFamily=Courier New;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
@@ -348,7 +348,7 @@
         <mxCell id="112" value="" style="rounded=1;arcSize=12;fillColor=#FFFFFF;strokeColor=#CBD5E1;" vertex="1" parent="1">
           <mxGeometry x="812" y="1381" width="740" height="170" as="geometry" />
         </mxCell>
-        <mxCell id="113" value="POST /api/cash-kicks/{id}/review/" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=21;fontColor=#6D28D9;fontFamily=Courier New;fontStyle=1;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+        <mxCell id="113" value="PATCH /api/cash-kicks/{id}/" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=21;fontColor=#6D28D9;fontFamily=Courier New;fontStyle=1;fillColor=none;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="830" y="1394" width="704" height="28" as="geometry" />
         </mxCell>
         <mxCell id="114" value="Staff  |  Errors 400 / 401 / 403 / 404 / 409" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=16;fontColor=#334155;fontFamily=Courier New;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
@@ -555,10 +555,10 @@
         <mxCell id="181" value="Quote example" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=21;fontColor=#0F172A;fontFamily=Arial;fontStyle=1;fillColor=none;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="66" y="2634" width="1468" height="28" as="geometry" />
         </mxCell>
-        <mxCell id="182" value="POST /api/cash-kicks/quote/  {&quot;allocations&quot;:[{&quot;contract_id&quot;:1,&quot;payout_amount&quot;:&quot;1000.00&quot;}]}" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=16;fontColor=#334155;fontFamily=Courier New;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+        <mxCell id="182" value="POST /api/cash-kicks/  {&quot;action&quot;:&quot;preview&quot;,&quot;allocations&quot;:[{&quot;contract_id&quot;:1,&quot;payout_amount&quot;:&quot;1000.00&quot;}]}" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=16;fontColor=#334155;fontFamily=Courier New;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="66" y="2671" width="1468" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="183" value="200 OK  {&quot;term_months&quot;:12,&quot;fee_rate&quot;:&quot;12.00&quot;,&quot;payout_amount&quot;:&quot;1000.00&quot;,&quot;payback_amount&quot;:&quot;1136.36&quot;,&quot;fee_amount&quot;:&quot;136.36&quot;}" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=16;fontColor=#334155;fontFamily=Courier New;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+        <mxCell id="183" value="200 OK  {allocations, selected_contract_count: 1, quote: {term_months: 12, fee_rate: &quot;12.00&quot;, payout_amount: &quot;1000.00&quot;, payback_amount: &quot;1136.36&quot;, fee_amount: &quot;136.36&quot;}}" style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=16;fontColor=#334155;fontFamily=Courier New;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="66" y="2696" width="1468" height="23" as="geometry" />
         </mxCell>
         <mxCell id="184" value="Illustrative response for a 12-month account with a 12% fee and sufficient credit and contract balance." style="text;html=0;overflow=visible;align=left;verticalAlign=middle;spacing=0;fontSize=16;fontColor=#334155;fontFamily=Arial;fontStyle=0;fillColor=none;strokeColor=none;" vertex="1" parent="1">

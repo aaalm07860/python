@@ -324,169 +324,6 @@
         }
       }
     },
-    "/api/contracts/auto-select/": {
-      "post": {
-        "summary": "Select allocations to reach a target payout",
-        "operationId": "autoSelectContracts",
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "allocations",
-                    "quote"
-                  ],
-                  "properties": {
-                    "allocations": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/Allocation"
-                      },
-                      "minItems": 1,
-                      "maxItems": 100
-                    },
-                    "quote": {
-                      "$ref": "#/components/schemas/Quote"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid target",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Funding account or resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Target exceeds available balances or credit",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "target_payout"
-                ],
-                "properties": {
-                  "target_payout": {
-                    "type": "string",
-                    "pattern": "^-?\\d+\\.\\d{2}$",
-                    "example": "150000.00"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/cash-kicks/quote/": {
-      "post": {
-        "summary": "Preview payout and fee for selected allocations",
-        "operationId": "quoteCashKick",
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Quote"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid allocations",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Funding account or resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Insufficient balances or credit",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/QuoteInput"
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/cash-kicks/": {
       "get": {
         "summary": "List cash kicks for the current account",
@@ -528,15 +365,22 @@
         }
       },
       "post": {
-        "summary": "Create a cash kick or replay an existing submission",
+        "summary": "Preview a selection or submit a Cash Kick",
         "operationId": "createCashKick",
         "responses": {
           "200": {
-            "description": "Existing cash kick returned for the same request key and payload",
+            "description": "Selection preview or existing Cash Kick on a matching submission retry",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CashKick"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/CashKickPreview"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CashKick"
+                    }
+                  ]
                 }
               }
             }
@@ -605,11 +449,64 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateInput"
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateInput"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ManualPreviewInput"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SliderPreviewInput"
+                  }
+                ]
+              },
+              "examples": {
+                "manualPreview": {
+                  "summary": "Review selected contracts",
+                  "value": {
+                    "action": "preview",
+                    "allocations": [
+                      {
+                        "contract_id": 1,
+                        "payout_amount": "1000.00"
+                      }
+                    ]
+                  }
+                },
+                "sliderPreview": {
+                  "summary": "Preview slider payout",
+                  "value": {
+                    "action": "preview",
+                    "target_payout": "150000.00"
+                  }
+                },
+                "reset": {
+                  "summary": "Clear the selection",
+                  "value": {
+                    "action": "preview",
+                    "target_payout": "0.00"
+                  }
+                },
+                "submit": {
+                  "summary": "Submit a named Cash Kick",
+                  "value": {
+                    "action": "create",
+                    "allocations": [
+                      {
+                        "contract_id": 1,
+                        "payout_amount": "1000.00"
+                      }
+                    ],
+                    "name": "My first advance",
+                    "request_key": "317e35fb-4544-4d85-aba1-8e340ed8e84a"
+                  }
+                }
               }
             }
           }
-        }
+        },
+        "description": "Use action preview with allocations or target_payout. Use action create with name, request_key and allocations. Omitting action defaults to create."
       }
     },
     "/api/cash-kicks/{id}/": {
@@ -659,21 +556,8 @@
             }
           }
         }
-      }
-    },
-    "/api/cash-kicks/{id}/review/": {
-      "parameters": [
-        {
-          "name": "id",
-          "in": "path",
-          "required": true,
-          "schema": {
-            "type": "integer",
-            "format": "int64"
-          }
-        }
-      ],
-      "post": {
+      },
+      "patch": {
         "summary": "Approve or reject a cash kick as staff",
         "operationId": "reviewCashKick",
         "responses": {
@@ -844,22 +728,6 @@
           }
         }
       },
-      "QuoteInput": {
-        "type": "object",
-        "required": [
-          "allocations"
-        ],
-        "properties": {
-          "allocations": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Allocation"
-            },
-            "minItems": 1,
-            "maxItems": 100
-          }
-        }
-      },
       "CreateInput": {
         "type": "object",
         "required": [
@@ -884,6 +752,13 @@
           "request_key": {
             "type": "string",
             "format": "uuid"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "create"
+            ],
+            "default": "create"
           }
         }
       },
@@ -1014,7 +889,9 @@
           "payment_amount",
           "financed_amount",
           "available_amount",
-          "status"
+          "status",
+          "term_months",
+          "fee_rate"
         ],
         "properties": {
           "id": {
@@ -1051,6 +928,14 @@
               "available",
               "financed"
             ]
+          },
+          "term_months": {
+            "type": "integer"
+          },
+          "fee_rate": {
+            "type": "string",
+            "pattern": "^-?\\d+\\.\\d{2}$",
+            "example": "150000.00"
           }
         }
       },
@@ -1064,7 +949,8 @@
           "fee_rate",
           "outstanding_amount",
           "next_payment",
-          "payments"
+          "payments",
+          "maximum_payout"
         ],
         "properties": {
           "currency": {
@@ -1194,6 +1080,11 @@
                 }
               }
             }
+          },
+          "maximum_payout": {
+            "type": "string",
+            "pattern": "^-?\\d+\\.\\d{2}$",
+            "example": "150000.00"
           }
         }
       },
@@ -1218,6 +1109,74 @@
                 "description": "Validation fields or a detail message"
               }
             }
+          }
+        }
+      },
+      "ManualPreviewInput": {
+        "type": "object",
+        "required": [
+          "action",
+          "allocations"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "preview"
+            ]
+          },
+          "allocations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Allocation"
+            },
+            "minItems": 0,
+            "maxItems": 100
+          }
+        }
+      },
+      "SliderPreviewInput": {
+        "type": "object",
+        "required": [
+          "action",
+          "target_payout"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "preview"
+            ]
+          },
+          "target_payout": {
+            "type": "string",
+            "pattern": "^-?\\d+\\.\\d{2}$",
+            "example": "150000.00"
+          }
+        }
+      },
+      "CashKickPreview": {
+        "type": "object",
+        "required": [
+          "allocations",
+          "selected_contract_count",
+          "quote"
+        ],
+        "properties": {
+          "allocations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Allocation"
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "selected_contract_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "quote": {
+            "$ref": "#/components/schemas/Quote"
           }
         }
       }

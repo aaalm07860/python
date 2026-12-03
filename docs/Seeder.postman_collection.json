@@ -257,7 +257,7 @@
       ]
     },
     {
-      "name": "03 · Slider auto-selection",
+      "name": "03 · Preview slider payout",
       "request": {
         "method": "POST",
         "header": [
@@ -270,10 +270,10 @@
             "value": "application/json"
           }
         ],
-        "url": "{{base_url}}/api/contracts/auto-select/",
+        "url": "{{base_url}}/api/cash-kicks/",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"target_payout\": \"150000.00\"\n}"
+          "raw": "{\n  \"action\": \"preview\",\n  \"target_payout\": \"150000.00\"\n}"
         }
       },
       "event": [
@@ -302,10 +302,10 @@
             "value": "application/json"
           }
         ],
-        "url": "{{base_url}}/api/cash-kicks/quote/",
+        "url": "{{base_url}}/api/cash-kicks/",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"allocations\": [\n    {\n      \"contract_id\": {{first_contract}},\n      \"payout_amount\": \"126722.64\"\n    },\n    {\n      \"contract_id\": {{second_contract}},\n      \"payout_amount\": \"23277.36\"\n    }\n  ]\n}"
+          "raw": "{\n  \"action\": \"preview\",\n  \"allocations\": [\n    {\n      \"contract_id\": {{first_contract}},\n      \"payout_amount\": \"126722.64\"\n    },\n    {\n      \"contract_id\": {{second_contract}},\n      \"payout_amount\": \"23277.36\"\n    }\n  ]\n}"
         }
       },
       "event": [
@@ -315,7 +315,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"Response status is 200\", () => pm.response.to.have.status(200));",
-              "pm.test(\"Payout is 150000.00\", () => pm.expect(pm.response.json().payout_amount).to.eql(\"150000.00\"));"
+              "pm.test(\"Payout is 150000.00\", () => pm.expect(pm.response.json().quote.payout_amount).to.eql(\"150000.00\"));"
             ]
           }
         }
@@ -415,7 +415,7 @@
     {
       "name": "08 · Approve as reviewer",
       "request": {
-        "method": "POST",
+        "method": "PATCH",
         "header": [
           {
             "key": "Authorization",
@@ -426,7 +426,7 @@
             "value": "application/json"
           }
         ],
-        "url": "{{base_url}}/api/cash-kicks/{{cash_kick_id}}/review/",
+        "url": "{{base_url}}/api/cash-kicks/{{cash_kick_id}}/",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"status\": \"approved\"\n}"

@@ -54,10 +54,15 @@ class FundingTests(TestCase):
         contracts = self.client.get("/api/contracts/").json()
         self.assertEqual(len(contracts), 6)
         self.assertEqual(contracts[0]["status"], "available")
-        preview = self.client.post("/api/cash-kicks/quote/", {"allocations": self.allocations}, format="json")
-        self.assertEqual(preview.json()["payback_amount"], "170454.55")
-        self.assertEqual(preview.json()["fee_amount"], "20454.55")
-        created = self.submit()
+        self.assertEqual(contracts[0]["term_months"], 12)
+        self.assertEqual(contracts[0]["fee_rate"], "12.00")
+        preview = self.client.post("/api/cash-kicks/", {"action": "preview", "allocations": self.allocations}, format="json")
+        self.assertEqual(preview.json()["quote"]["payback_amount"], "170454.55")
+        self.assertEqual(preview.json()["quote"]["fee_amount"], "20454.55")
+        self.assertEqual(preview.status_code, 200, preview.data)
+        self.assertEqual(preview.json()["selected_contract_count"], 2)
+        self.assertEqual(self.client.get("/api/cash-kicks/").json(), [])
+        created = self.submit(action="create", allocations=preview.json()["allocations"])
         self.assertEqual(created.status_code, 201, created.data)
         self.assertEqual(created.json()["status"], "under_review")
         self.assertIsNotNone(created.json()["maturity_date"])
@@ -67,12 +72,12 @@ class FundingTests(TestCase):
         self.assertEqual(self.client.get("/api/cash-kicks/").json(), [created.json()])
         self.assertEqual(self.client.get("/api/contracts/").json()[0]["status"], "financed")
         self.assertEqual(self.client.get("/api/dashboard/").json()["available_credit"], "709545.45")
-        url = f"/api/cash-kicks/{pk}/review/"
-        self.assertEqual(self.client.post(url, {"status": "approved"}, format="json").status_code, 403)
+        url = f"/api/cash-kicks/{pk}/"
+        self.assertEqual(self.client.patch(url, {"status": "approved"}, format="json").status_code, 403)
         for _ in range(2):
-            result = self.staff.post(url, {"status": "approved"}, format="json")
+            result = self.staff.patch(url, {"status": "approved"}, format="json")
             self.assertEqual(result.json()["status"], "approved")
-        self.assertEqual(self.staff.post(url, {"status": "rejected"}, format="json").status_code, 409)
+        self.assertEqual(self.staff.patch(url, {"status": "rejected"}, format="json").status_code, 409)
         self.assertEqual(Payment.objects.count(), 12)
         self.assertEqual(result.json()["maturity_date"], Payment.objects.last().due_date.isoformat())
         self.assertEqual(sum(Payment.objects.values_list("amount", flat=True)), Decimal("170454.55"))
@@ -89,8 +94,8 @@ class FundingTests(TestCase):
         self.assertEqual(replayed.json()["id"], created.json()["id"])
         self.assertEqual(self.submit(request_key=key, name="Different").status_code, 409)
         self.assertEqual(self.submit().status_code, 409)
-        url = f'/api/cash-kicks/{created.json()["id"]}/review/'
-        rejected = self.staff.post(url, {"status": "rejected"}, format="json")
+        url = f'/api/cash-kicks/{created.json()["id"]}/'
+        rejected = self.staff.patch(url, {"status": "rejected"}, format="json")
         self.assertEqual(rejected.status_code, 200)
         self.assertIsNone(rejected.json()["maturity_date"])
         self.assertEqual(self.client.get("/api/dashboard/").json()["available_credit"], "880000.00")
@@ -99,28 +104,28 @@ class FundingTests(TestCase):
     def test_invalid_and_out_of_scope_requests(self):
         self.assertEqual(APIClient().get("/api/dashboard/").status_code, 401)
         self.assertEqual(self.staff.get("/api/dashboard/").status_code, 404)
-        self.assertEqual(self.staff.post("/api/cash-kicks/999/review/", {"status": "approved"}, format="json").status_code, 404)
+        self.assertEqual(self.staff.patch("/api/cash-kicks/999/", {"status": "approved"}, format="json").status_code, 404)
         self.assertEqual(self.submit(allocations=[]).status_code, 400)
         self.assertEqual(self.submit(allocations=[self.allocations[0]] * 2).status_code, 400)
         foreign = [{"contract_id": self.foreign.pk, "payout_amount": "1.00"}]
         self.assertEqual(self.submit(allocations=foreign).status_code, 400)
         other_client = self.as_user(self.other.user)
         self.assertEqual(other_client.post(
-            "/api/cash-kicks/quote/", {"allocations": [{"contract_id": self.foreign.pk, "payout_amount": "100.00"}]},
+            "/api/cash-kicks/", {"action": "preview", "allocations": [{"contract_id": self.foreign.pk, "payout_amount": "100.00"}]},
             format="json",
         ).status_code, 409)
         pk = self.submit().json()["id"]
         self.assertEqual(other_client.get(f"/api/cash-kicks/{pk}/").status_code, 404)
         self.assertEqual(other_client.get("/api/cash-kicks/").json(), [])
 
-    def test_auto_selection_and_seed_repeatability(self):
+    def test_slider_preview_and_seed_repeatability(self):
         call_command("seed_demo", stdout=StringIO())
         self.assertEqual(self.account.contracts.count(), 6)
-        url = "/api/contracts/auto-select/"
-        result = self.client.post(url, {"target_payout": "150000.00"}, format="json")
+        url = "/api/cash-kicks/"
+        result = self.client.post(url, {"action": "preview", "target_payout": "150000.00"}, format="json")
         self.assertEqual(result.json()["quote"]["payout_amount"], "150000.00")
         self.assertEqual(self.submit(allocations=result.json()["allocations"]).status_code, 201)
-        self.assertEqual(self.client.post(url, {"target_payout": "500000.00"}, format="json").status_code, 409)
+        self.assertEqual(self.client.post(url, {"action": "preview", "target_payout": "500000.00"}, format="json").status_code, 409)
 
     def test_month_end(self):
         from datetime import date
@@ -137,7 +142,7 @@ class FundingTests(TestCase):
 
     def test_payout_must_cover_every_installment(self):
         tiny = [{"contract_id": self.first.pk, "payout_amount": "0.01"}]
-        preview = self.client.post("/api/cash-kicks/quote/", {"allocations": tiny}, format="json")
+        preview = self.client.post("/api/cash-kicks/", {"action": "preview", "allocations": tiny}, format="json")
         self.assertEqual(preview.status_code, 400)
         self.assertEqual(self.submit(allocations=tiny).status_code, 400)
         self.assertEqual(self.account.cash_kicks.count(), 0)
@@ -145,8 +150,8 @@ class FundingTests(TestCase):
         minimum = [{"contract_id": self.first.pk, "payout_amount": "0.11"}]
         created = self.submit(allocations=minimum)
         self.assertEqual(created.status_code, 201)
-        url = f'/api/cash-kicks/{created.json()["id"]}/review/'
-        self.assertEqual(self.staff.post(url, {"status": "approved"}, format="json").status_code, 200)
+        url = f'/api/cash-kicks/{created.json()["id"]}/'
+        self.assertEqual(self.staff.patch(url, {"status": "approved"}, format="json").status_code, 200)
         self.assertEqual(list(Payment.objects.values_list("amount", flat=True)), [Decimal("0.02")] + [Decimal("0.01")] * 11)
 
     def test_wsgi_entrypoint(self):
@@ -176,7 +181,7 @@ class FundingTests(TestCase):
         self.assertEqual(client.get(reverse("admin:funding_cashkick_delete", args=[pk])).status_code, 403)
 
 
-    def test_auto_selection_prioritizes_larger_available_balances(self):
+    def test_slider_preview_prioritizes_larger_available_balances(self):
         account = Account.objects.get(pk=self.account.pk)
         for contract in account.contracts.all():
             contract.financeable_amount = Decimal("1.00")
@@ -193,7 +198,7 @@ class FundingTests(TestCase):
             payment_amount=Decimal("500.00"), financeable_amount=Decimal("500.00"),
         )
         response = self.client.post(
-            "/api/contracts/auto-select/", {"target_payout": "500.00"}, format="json"
+            "/api/cash-kicks/", {"action": "preview", "target_payout": "500.00"}, format="json"
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["allocations"], [
@@ -329,10 +334,8 @@ class FundingTests(TestCase):
         client = APIClient()
         routes = {
             "get": ["/api/dashboard/", "/api/contracts/", "/api/cash-kicks/", "/api/cash-kicks/1/"],
-            "post": [
-                "/api/contracts/auto-select/", "/api/cash-kicks/quote/", "/api/cash-kicks/",
-                "/api/cash-kicks/1/review/",
-            ],
+            "post": ["/api/cash-kicks/"],
+            "patch": ["/api/cash-kicks/1/"],
         }
         for method, paths in routes.items():
             for path in paths:
@@ -413,13 +416,43 @@ class FundingTests(TestCase):
             (path, method)
             for path, operations in spec["paths"].items()
             for method in operations
-            if method in {"get", "post"}
+            if method in {"get", "post", "patch"}
         }
         actual = {
             ("/" + str(route.pattern).replace("<int:pk>", "{id}"), method)
             for route in get_resolver().url_patterns
             if str(route.pattern).startswith("api/")
-            for method in ("get", "post")
+            for method in ("get", "post", "patch")
             if hasattr(route.callback.cls, method)
         }
         self.assertEqual(documented, actual)
+        for retired_path in (
+            "/api/contracts/auto-select/", "/api/cash-kicks/quote/", "/api/cash-kicks/1/review/",
+        ):
+            with self.subTest(retired_path=retired_path):
+                self.assertEqual(client.post(retired_path).status_code, 404)
+
+
+    def test_cash_kick_preview_reset_and_slider_limit(self):
+        url = "/api/cash-kicks/"
+        for selection in ({"allocations": []}, {"target_payout": "0.00"}):
+            reset = self.client.post(url, {"action": "preview", **selection}, format="json")
+            self.assertEqual(reset.status_code, 200)
+            self.assertEqual(reset.json()["selected_contract_count"], 0)
+            self.assertEqual(reset.json()["quote"]["fee_rate"], "0.00")
+            self.assertEqual(reset.json()["quote"]["payout_amount"], "0.00")
+        self.assertEqual(self.client.post(url, {"action": "preview"}, format="json").status_code, 400)
+        self.assertEqual(self.client.post(url, {
+            "action": "preview", "target_payout": "1.00", "allocations": [],
+        }, format="json").status_code, 400)
+        self.assertEqual(self.client.post(url, {"action": "unknown"}, format="json").status_code, 400)
+        dashboard = self.client.get("/api/dashboard/").json()
+        maximum = self.client.post(url, {
+            "action": "preview", "target_payout": dashboard["maximum_payout"],
+        }, format="json")
+        self.assertEqual(maximum.status_code, 200)
+        self.assertEqual(maximum.json()["quote"]["payout_amount"], dashboard["maximum_payout"])
+        self.assertEqual(self.account.cash_kicks.count(), 0)
+        self.assertEqual(self.as_user(self.other.user).get("/api/dashboard/").json()["maximum_payout"], "88.00")
+        Account.objects.filter(pk=self.other.pk).update(credit_limit=0)
+        self.assertEqual(self.as_user(self.other.user).get("/api/dashboard/").json()["maximum_payout"], "0.00")
